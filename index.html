@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weltraum-Quiz Klasse 4</title>
+<meta name="claude:search" content="Ein Lernquiz zum Thema Weltraum für die vierte Klasse in drei Schwierigkeitsstufen. Kinder beantworten Fragen zu Planeten, Sonne, Mond, Sternen und Raumfahrt und bringen die Planeten in die richtige Reihenfolge. Nach falschen Antworten erscheint eine kurze, kindgerechte Erklärung, am Ende ein Nachlese-Zettel. Mit Punkten, Serien-Bonus und Tönen. Nachthimmel mit gezeichnetem Sonnensystem und einer Rakete als Fortschrittsanzeige.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  Kinder, Lernspiel: hell, freundlich, ermutigend
+   IDEA   eine Reise durchs Sonnensystem: jede Frage bringt die Rakete einen Schritt weiter
+   PICTURE gezeichnetes Sonnensystem mit Planetennamen; im Quiz fliegt die Rakete an den Planeten entlang
+   COLOUR Nachthimmel-Indigo, weiße Fragekarten, Sonnenorange, Türkis für richtig, Korallrot für falsch, Sternengelb
+   TYPE   Baloo 2 (Überschriften) + Andika (Leseschrift für Grundschulkinder)
+   LAYOUT oben Titel, darunter Bild; Stufen als drei Karten nebeneinander, am Handy untereinander */
+:root{color-scheme:dark;--sky:#1a1442;--sky2:#251d5e;--card:#ffffff;--ink:#1b1640;--mute:#5d5880;--sun:#ff8a2a;--star:#ffd54a;--ok:#11a596;--okbg:#e3f7f4;--bad:#e8485a;--badbg:#fde9eb;--line:#e4e1f2;--moon:#f2eee3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--sky);color:#fff;font:18px/1.55 Andika,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.1;margin:0;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--star);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw)}
+header.top{padding:22px 0 6px}
+header.top h1{font-size:clamp(34px,5.5vw,52px);font-weight:800}
+header.top p{margin:4px 0 0;color:#d6d1f5;max-width:60ch}
+.fig{position:relative;height:clamp(200px,30vw,320px);margin:10px 0 0}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:10px 0 18px}
+.lv{background:var(--card);color:var(--ink);border:0;border-radius:22px;padding:20px 20px 18px;text-align:left;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .15s}
+.lv:hover{transform:translateY(-3px)}
+.lv .st{display:flex;gap:3px}
+.lv small{color:var(--mute);font-size:15px}
+.lv h2{font-size:30px}
+.lv p{margin:0;font-size:16px;color:#3b3663}
+.lv .go{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-block;background:var(--sun);color:#fff;font-family:"Baloo 2";font-weight:800;border-radius:999px;padding:6px 16px;font-size:17px}
+.best{font-size:14px;color:var(--mute)}
+.hint{color:#d6d1f5;font-size:16px;margin:0 0 28px;display:flex;gap:10px;align-items:flex-start}
+.hint svg{flex:none;margin-top:3px}
+.qtop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 8px;flex-wrap:wrap}
+.ghost{background:transparent;border:2px solid #6b62b8;color:#fff;border-radius:999px;padding:8px 16px;min-height:44px;font-size:16px}
+.ghost:hover{border-color:#fff}
+.qtop b{font-family:"Baloo 2";font-size:20px}
+.score{display:flex;align-items:center;gap:6px;font-family:"Baloo 2";font-size:22px;font-weight:800;color:var(--star)}
+.track{position:relative;height:70px;margin:6px 0 14px}
+.track .line{position:absolute;left:14px;right:14px;top:34px;border-top:2px dashed #5d54a8}
+.track .dots{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+.track .dot{border-radius:50%;flex:none;position:relative;box-shadow:inset -4px -3px 0 rgba(0,0,0,.25)}
+.track .rk{position:absolute;top:8px;left:calc(var(--p) * (100% - 44px));width:44px;height:54px;transition:left .6s cubic-bezier(.3,1.4,.5,1);transform:rotate(90deg)}
+.card{background:var(--card);color:var(--ink);border-radius:26px;padding:clamp(18px,3.5vw,34px);box-shadow:0 8px 0 rgba(0,0,0,.25);margin-bottom:32px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:16px}
+.qt{font-size:clamp(24px,3.4vw,32px);font-weight:800;margin:6px 0 18px;text-wrap:balance}
+.say{background:#efeafe;border:0;border-radius:999px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;color:var(--ink);font-size:15px}
+.say:hover{background:#e0d8fd}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;background:#f6f4fd;border:3px solid var(--line);border-radius:18px;padding:12px 16px;min-height:64px;color:var(--ink);font-size:18px}
+.opt:hover:not(:disabled){border-color:#8f86d8;background:#fff}
+.opt .k{flex:none;width:34px;height:34px;border-radius:50%;background:var(--sky2);color:#fff;display:grid;place-items:center;font-family:"Baloo 2";font-weight:800}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right .k{background:var(--ok)}
+.opt.wrongpick{border-color:var(--bad);background:var(--badbg)}
+.opt.wrongpick .k{background:var(--bad)}
+.opt.dim{opacity:.55}
+.fb{margin-top:20px;border-radius:20px;padding:18px 20px;animation:pop .35s ease-out}
+.fb.good{background:var(--okbg)}
+.fb.bad{background:var(--badbg)}
+.fbh{display:flex;align-items:center;gap:10px;font-family:"Baloo 2";font-weight:800;font-size:26px}
+.good .fbh{color:#087a6f}
+.bad .fbh{color:#c22d3f}
+.fb>p{margin:6px 0 0}
+.ex{background:#fff;border-radius:16px;padding:14px 18px 16px;margin-top:14px;border:2px solid #f6c7cd}
+.exh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:"Baloo 2";font-weight:800;font-size:20px;color:var(--ink)}
+.exh span{display:flex;align-items:center;gap:8px}
+.ex p{margin:6px 0 0}
+details{margin-top:10px}
+summary{cursor:pointer;color:#087a6f;font-weight:700;min-height:32px}
+details p{margin:6px 0 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.btn{background:var(--sun);color:#fff;border:0;border-radius:999px;padding:12px 28px;min-height:52px;font-family:"Baloo 2";font-weight:800;font-size:21px;box-shadow:0 4px 0 #c45f0d}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #c45f0d}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.alt{background:var(--sky2);box-shadow:0 4px 0 #0e0a2a}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.slot{min-height:58px;border:3px dashed #c9c3ea;border-radius:14px;display:flex;align-items:center;gap:8px;padding:6px 10px;background:#faf9ff;color:var(--ink);font-size:17px}
+.slot .n{flex:none;font-family:"Baloo 2";font-weight:800;color:var(--mute)}
+.slot.full{border-style:solid;border-color:#8f86d8;background:#fff}
+.slot.ok{border-color:var(--ok);background:var(--okbg)}
+.slot.no{border-color:var(--bad);background:var(--badbg)}
+.pool{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:3px solid var(--line);background:#f6f4fd;border-radius:999px;padding:8px 16px 8px 10px;min-height:48px;color:var(--ink);font-size:17px}
+.chip:hover:not(:disabled){border-color:#8f86d8}
+.chip:disabled{opacity:.3;cursor:default}
+.pd{width:20px;height:20px;border-radius:50%;flex:none;box-shadow:inset -3px -2px 0 rgba(0,0,0,.25)}
+.tip{background:#fff6dd;border-radius:14px;padding:10px 14px;margin:0 0 16px;font-size:17px}
+.end{text-align:center}
+.end .stars{display:flex;justify-content:center;gap:10px;margin:6px 0 10px}
+.end h2{font-size:clamp(30px,5vw,44px)}
+.end .big{font-size:20px;margin:6px 0 0}
+.end .row{justify-content:center}
+.notes{text-align:left;margin-top:28px}
+.notes h3{font-size:28px;margin-bottom:4px}
+.notes>p{margin:0 0 14px;color:var(--mute)}
+.note{border:2px solid var(--line);border-radius:18px;padding:14px 18px;margin-bottom:12px}
+.note h4{margin:0 0 6px;font-size:18px}
+.note .ans{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px;margin-bottom:6px}
+.note .ans s{color:var(--bad)}
+.note .ans b{color:#087a6f}
+.note p{margin:0}
+.allright{background:var(--okbg);border-radius:18px;padding:16px 20px;margin-top:24px;text-align:left}
+footer{color:#a9a3d8;font-size:14px;padding:0 0 28px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.tools{display:flex;gap:10px;flex-wrap:wrap;padding-top:6px}
+.snd{display:inline-flex;align-items:center;gap:6px}
+.snd.off{opacity:.6}
+.qr{display:flex;align-items:center;gap:10px}
+.pts{position:relative}
+.plus{position:absolute;right:0;top:-22px;font-size:17px;color:var(--star);white-space:nowrap;animation:up 1.1s ease-out forwards;pointer-events:none}
+.bon{display:inline-block;background:var(--star);color:var(--ink);border-radius:999px;padding:2px 10px;font-size:15px;font-family:Andika,sans-serif;font-weight:700;margin-left:6px}
+.ptsbig{font-family:"Baloo 2";font-weight:800;font-size:clamp(40px,7vw,64px);color:var(--sun);line-height:1;margin:6px 0}
+@keyframes up{0%{opacity:0;transform:translateY(10px)}20%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fb,.plus{animation:none}.plus{opacity:0}.track .rk{transition:none}.lv{transition:none}}
+@media(max-width:760px){.levels{grid-template-columns:minmax(0,1fr)}.lv h2{font-size:26px}}
+@media(max-width:600px){body{font-size:17px}.opts{grid-template-columns:minmax(0,1fr)}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.track .dot{transform:scale(.8)}.btn{width:100%}.end .row .btn{width:100%}}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"><header class="top"><h1>Weltraum-Quiz</h1><p>Wird geladen …</p></header></div>
+<script>
+{
+const PL=[['Merkur','#b5aea4'],['Venus','#e9c27c'],['Erde','#3d8bd9'],['Mars','#d6583c'],['Jupiter','#d9a066'],['Saturn','#e8cf8b'],['Uranus','#8fd8e0'],['Neptun','#4f6fe0']];
+const MERK='Mein Vater erklärt mir jeden Sonntag unseren Nachthimmel.';
+const LV=[
+{name:'Startrampe',sub:'Stufe 1',desc:'Die wichtigsten Grundlagen zu Sonne, Erde, Mond und Raumfahrt. Immer 3 Antworten zur Auswahl.',qs:[
+{q:'Wie viele Planeten gibt es in unserem Sonnensystem?',o:['8','9','12'],e:'In unserem Sonnensystem gibt es <b>8 Planeten</b>. Früher hat man Pluto mitgezählt, dann waren es 9. Pluto ist aber sehr klein und gilt seit 2006 als <b>Zwergplanet</b>.'},
+{q:'Die Sonne ist …',o:['ein Stern','ein Planet','ein Komet'],e:'Die Sonne ist ein <b>Stern</b>: eine riesige, glühend heiße Kugel aus Gas. Sie leuchtet von selbst. Planeten wie die Erde leuchten nicht selbst, sie werden von der Sonne angestrahlt.'},
+{q:'Sind die Planeten größer oder kleiner als die Sonne?',o:['kleiner als die Sonne','genau so groß','größer als die Sonne'],e:'Alle Planeten sind <b>viel kleiner</b> als die Sonne. Die Sonne ist so riesig, dass über eine Million Erden in sie hineinpassen würden!'},
+{q:'Wie heißt der größte Planet?',o:['Jupiter','Erde','Mars'],e:'Der größte Planet ist <b>Jupiter</b>. Er ist ein Riese aus Gas. Über 1000 Erden würden in ihn hineinpassen.'},
+{q:'Wie lange braucht die Erde, um sich einmal um sich selbst zu drehen?',o:['1 Tag (24 Stunden)','1 Woche','1 Jahr'],e:'Die Erde dreht sich in <b>24 Stunden</b>, also an einem Tag, einmal um sich selbst. Die Seite, die zur Sonne zeigt, hat Tag. Die andere Seite hat Nacht.'},
+{q:'Welcher Himmelskörper dreht sich in 365 Tagen einmal um die Sonne?',o:['die Erde','der Mond','die Venus'],e:'Die <b>Erde</b> braucht 365 Tage, also <b>ein Jahr</b>, für eine Runde um die Sonne. Der Mond kreist um die Erde. Die Venus ist schneller: Sie braucht nur etwa 225 Tage.'},
+{q:'Warum leuchtet der Mond?',o:['Die Sonne strahlt ihn an.','Er brennt wie ein Feuer.','Er hat eigene Lampen.'],e:'Der Mond hat <b>kein eigenes Licht</b>. Die Sonne strahlt ihn an und er wirft das Licht zurück. Das ist wie bei einem Katzenauge am Fahrrad, wenn ein Auto es anleuchtet.'},
+{q:'Auf dem Mond können Menschen, Tiere und Pflanzen leben.',o:['richtig','falsch'],c:1,fix:1,e:'Das ist <b>falsch</b>. Auf dem Mond gibt es <b>keine Luft zum Atmen</b> und <b>kein Wasser zum Trinken</b>. Am Tag wird es glühend heiß, in der Nacht eisig kalt. Darum ist dort kein Leben möglich.'},
+{q:'Woraus besteht die Erde zu etwa 71 Prozent?',o:['aus Wasser','aus Bergen','aus Ländern'],e:'Ungefähr <b>71 von 100 Teilen</b> der Erdoberfläche sind mit <b>Wasser</b> bedeckt, vor allem mit Meeren. Darum nennt man die Erde auch den „Blauen Planeten“.'},
+{q:'Wie heißt unsere Galaxie?',o:['Milchstraße','Schokoladenstraße','Sternenallee'],e:'Unsere Galaxie heißt <b>Milchstraße</b>. Eine Galaxie ist eine riesige Ansammlung von Milliarden Sternen. Unsere Sonne ist einer davon. In einer dunklen Nacht sieht die Milchstraße aus wie ein heller, milchiger Streifen am Himmel.'},
+{q:'Wie hieß der erste Mensch auf dem Mond?',o:['Neil Armstrong','Albert Einstein','Juri Gagarin'],e:'<b>Neil Armstrong</b> betrat 1969 als erster Mensch den Mond. Juri Gagarin war der erste Mensch im Weltall, aber er war nicht auf dem Mond.'},
+{q:'Was herrscht im Weltraum?',o:['Schwerelosigkeit','Arbeitslosigkeit','Obdachlosigkeit'],e:'Im Weltraum herrscht <b>Schwerelosigkeit</b>. Alles schwebt: Menschen, Wassertropfen und auch Krümel. Darum schnallen sich Astronauten zum Schlafen fest.'},
+{q:'In welcher Himmelsrichtung steht der Polarstern immer?',o:['im Norden','im Süden','im Osten'],e:'Der <b>Polarstern</b> steht immer im <b>Norden</b>. Früher haben sich Seefahrer nachts an ihm orientiert, um den richtigen Weg zu finden.'},
+{q:'Wo geht die Sonne auf?',o:['im Osten','im Westen','im Norden'],e:'Merk dir den Spruch: <i>Im <b>Osten</b> geht die Sonne auf, im <b>Süden</b> nimmt sie ihren Lauf, im <b>Westen</b> wird sie untergehen, im <b>Norden</b> ist sie nie zu sehen.</i>'},
+{q:'Haben auch andere Planeten Monde?',o:['Ja, viele Planeten haben Monde.','Nein, nur die Erde hat einen Mond.'],fix:1,e:'<b>Ja!</b> Auch andere Planeten haben Monde. Mars hat 2 kleine Monde. Jupiter und Saturn haben sogar viele Dutzend. Nur Merkur und Venus haben keinen Mond.'},
+{q:'Wie nennt man einen Meteor noch?',o:['Sternschnuppe','Sternfänger','Mondkuchen'],e:'Ein Meteor ist eine <b>Sternschnuppe</b>. Dabei fällt aber kein Stern herunter! Ein kleines Steinchen aus dem All saust in unsere Luft, wird sehr heiß und verglüht. Das sehen wir als hellen Streifen.'},
+{q:'Wie ist Essen und Trinken im Raumschiff verpackt?',o:['in Tüten','in Kisten','in Säcken'],e:'Essen und Trinken sind in <b>Tüten</b> verpackt. Wegen der Schwerelosigkeit würden Krümel und Tropfen sonst herumschweben und könnten in die Augen oder in die Technik geraten.'}
+]},
+{name:'Mondflug',sub:'Stufe 2',desc:'Planeten, Mond und Sterne genauer. Du bringst die Planeten in die richtige Reihenfolge.',qs:[
+{t:'order',q:'Bringe die Planeten in die richtige Reihenfolge. Beginne mit dem Planeten, der der Sonne am nächsten ist.',hint:'Tipp: '+MERK,e:'Die Reihenfolge ab der Sonne ist: <b>Merkur, Venus, Erde, Mars, Jupiter, Saturn, Uranus, Neptun</b>. Der Merksatz hilft dir: <b>M</b>ein <b>V</b>ater <b>e</b>rklärt <b>m</b>ir <b>j</b>eden <b>S</b>onntag <b>u</b>nseren <b>N</b>achthimmel. Jeder Anfangsbuchstabe steht für einen Planeten.'},
+{q:'Welcher Merksatz hilft dir, die Reihenfolge der Planeten zu merken?',o:[MERK,'Meine Eule versteckt meine Jacke unter Sofas nachts.','Max versteckt mittags eine Jacke, Socken und Nudeln.'],e:'Der richtige Merksatz ist: <b>M</b>ein <b>V</b>ater <b>e</b>rklärt <b>m</b>ir <b>j</b>eden <b>S</b>onntag <b>u</b>nseren <b>N</b>achthimmel. Die Anfangsbuchstaben stehen für <b>M</b>erkur, <b>V</b>enus, <b>E</b>rde, <b>M</b>ars, <b>J</b>upiter, <b>S</b>aturn, <b>U</b>ranus, <b>N</b>eptun. Bei den anderen Sätzen sind die Buchstaben durcheinander.'},
+{q:'Welcher Planet ist der Sonne am nächsten?',o:['Merkur','Venus','Erde','Mars'],e:'<b>Merkur</b> ist der Sonne am nächsten. Er ist der erste Planet im Merksatz: <b>M</b>ein Vater …'},
+{q:'Welches ist der kleinste Planet?',o:['Merkur','Mars','Pluto','Venus'],e:'Der kleinste Planet ist <b>Merkur</b>. Pluto ist zwar noch kleiner, aber er zählt nicht mehr zu den Planeten. Er ist ein Zwergplanet.'},
+{q:'Warum ist Pluto kein Planet mehr?',o:['Er ist zu klein. Man nennt ihn jetzt Zwergplanet.','Er ist explodiert.','Er ist aus dem Sonnensystem weggeflogen.','Er ist zu heiß geworden.'],e:'Pluto gibt es noch! Aber er ist <b>sehr klein</b>, sogar kleiner als unser Mond. Außerdem kreisen in seiner Nähe viele ähnliche Eisbrocken. Darum haben Forscher 2006 beschlossen: Pluto ist ein <b>Zwergplanet</b>.'},
+{q:'Welche Planeten nennt man die äußeren Planeten?',o:['Jupiter, Saturn, Uranus und Neptun','Merkur, Venus, Erde und Mars','Erde, Mars, Jupiter und Saturn','Venus, Mars, Uranus und Neptun'],e:'Die <b>äußeren Planeten</b> sind am weitesten von der Sonne entfernt: <b>Jupiter, Saturn, Uranus und Neptun</b>. Es sind riesige Gasplaneten. Die inneren Planeten Merkur, Venus, Erde und Mars sind kleiner und bestehen aus Gestein.'},
+{q:'Woraus bestehen die Ringe des Saturn?',o:['aus Eisbrocken, Staub und Geröll','aus Wasser und Sternen','aus Gas und Feuer','aus Dreck'],e:'Die Ringe des Saturn bestehen aus <b>unzähligen Eisbrocken, Staub und Gesteinsstücken</b>. Manche sind winzig wie Sandkörner, andere so groß wie ein Haus. Alle kreisen gemeinsam um den Saturn.'},
+{q:'Welche Planeten haben außer Saturn auch Ringe?',o:['Jupiter, Uranus und Neptun','Merkur, Venus und Mars','nur die Erde','gar keine'],e:'Auch <b>Jupiter, Uranus und Neptun</b> haben Ringe. Sie sind aber viel dünner und dunkler als die vom Saturn. Darum sieht man sie kaum.'},
+{q:'Wie nennt man die dunklen Flecken auf dem Mond?',o:['Meere','Seen','Krater'],e:'Die dunklen Flecken heißen <b>Meere</b>. Früher dachte man, dort sei Wasser. Heute wissen wir: Es ist kein Wasser, sondern dunkles, erstarrtes Gestein von alten Vulkanen.'},
+{q:'Wodurch sind die Krater auf vielen Himmelskörpern entstanden?',o:['Durch Einschläge von Gesteinsbrocken aus dem All','Durch Astronauten, die gegraben haben','Durch Regen und Wind','Durch Erdbeben'],e:'Krater entstehen, wenn <b>Gesteinsbrocken aus dem All</b> (Meteoriten) mit großer Wucht einschlagen. Dabei entsteht ein rundes Loch. Auf dem Mond gibt es keinen Wind und keinen Regen. Darum bleiben die Krater dort sehr lange erhalten.'},
+{q:'Mit welchem Raumflug landete Neil Armstrong auf dem Mond?',o:['Apollo 11','Titanic','Sputnik','Mondrakete 1'],e:'Neil Armstrong flog 1969 mit <b>Apollo 11</b> zum Mond. Die Mondfähre, mit der er landete, hieß „<b>Eagle</b>“. Das ist Englisch und heißt „Adler“.'},
+{q:'Wie lange war Neil Armstrong draußen auf dem Mond unterwegs?',o:['etwa 2 Stunden','2 Minuten','4 Stunden'],e:'Neil Armstrong war <b>etwa 2 Stunden</b> draußen auf dem Mond. Er sammelte Steine und machte Fotos. Die ganze Reise, hin und zurück, dauerte aber ungefähr 8 Tage.'},
+{q:'Wie lange braucht der Mond, um einmal die Erde zu umkreisen?',o:['27 Tage und 8 Stunden','25 Tage','30 Tage und 5 Stunden'],e:'Der Mond braucht <b>27 Tage und 8 Stunden</b> für eine Runde um die Erde. Das ist ungefähr ein Monat. Das Wort „Monat“ kommt übrigens von „Mond“!'},
+{q:'Wie viel kleiner als die Erde ist der Mond?',o:['etwa 4-mal kleiner','3-mal kleiner','5-mal kleiner','7-mal kleiner'],e:'Der Mond ist ungefähr <b>4-mal kleiner</b> als die Erde. Stell dir vor, die Erde wäre ein Fußball. Dann wäre der Mond etwa so groß wie ein Tennisball.'},
+{q:'Sterne sind …',o:['kleine Sonnen','Explosionen','Planeten, die angeleuchtet werden'],e:'Sterne sind <b>Sonnen</b>, genau wie unsere Sonne! Sie sehen nur so klein aus, weil sie unvorstellbar weit weg sind. Sterne sind viel größer als Planeten, und viele sind sogar größer als unsere Sonne.'},
+{q:'Wie nennt man den Mond, wenn man ihn gar nicht sehen kann?',o:['Neumond','Vollmond','Halbmond'],e:'Beim <b>Neumond</b> scheint die Sonne nur auf die Rückseite des Mondes, die wir nicht sehen. Danach wird er Nacht für Nacht größer (zunehmender Mond), bis wir beim <b>Vollmond</b> die ganze runde Scheibe sehen. Dann wird er wieder kleiner (abnehmender Mond).'},
+{q:'Warum müssen Astronauten vor dem Start in Quarantäne?',o:['Damit sie nicht krank ins All fliegen','Damit sie sich an die Dunkelheit gewöhnen','Damit sie in Ruhe ihre Koffer packen'],e:'In der <b>Quarantäne</b> sind die Astronauten vor dem Start von anderen Menschen getrennt. So können sie sich <b>nicht mit einer Krankheit anstecken</b>. Im Weltraum ist kein Arzt in der Nähe. Krank zu werden wäre dort gefährlich.'},
+{q:'Was machen Astronauten nach dem Zähneputzen mit der Zahnpasta?',o:['Sie schlucken sie herunter.','Sie spucken sie ins Waschbecken.','Sie spucken sie aus dem Fenster.'],e:'Im Raumschiff gibt es <b>essbare Zahnpasta</b>. Die Astronauten <b>schlucken sie einfach herunter</b>. Ausspucken geht nicht: Die Spucke würde in der Schwerelosigkeit herumschweben!'},
+{q:'Woher haben die meisten Planeten ihre Namen?',o:['von Göttern','von Tieren','von Blumen'],e:'Die meisten Planeten sind nach <b>Göttern</b> der alten Römer benannt. Mars war zum Beispiel der Gott des Krieges, passend zum roten Planeten. Jupiter war der König der Götter, passend zum größten Planeten.'}
+]},
+{name:'Sternenreise',sub:'Stufe 3',desc:'Für Profis: Warum-Fragen zu Sonne, Finsternis, Raketen und den Ideen der Menschen früher. Immer 4 Antworten.',qs:[
+{t:'order',q:'Bringe die Planeten in die richtige Reihenfolge. Beginne mit dem Planeten, der der Sonne am nächsten ist.',e:'Die Reihenfolge ab der Sonne ist: <b>Merkur, Venus, Erde, Mars, Jupiter, Saturn, Uranus, Neptun</b>. Der Merksatz hilft dir: <b>M</b>ein <b>V</b>ater <b>e</b>rklärt <b>m</b>ir <b>j</b>eden <b>S</b>onntag <b>u</b>nseren <b>N</b>achthimmel.'},
+{q:'Welche vier Planeten nennt man die Gasplaneten?',o:['Jupiter, Saturn, Uranus und Neptun','Merkur, Venus, Erde und Mars','Erde, Mars, Jupiter und Saturn','Venus, Saturn, Uranus und Pluto'],e:'Die <b>Gasplaneten</b> sind Jupiter, Saturn, Uranus und Neptun. Sie bestehen größtenteils aus Gas und haben keinen festen Boden, auf dem man landen könnte. Die vier inneren Planeten bestehen dagegen aus Gestein.'},
+{q:'Auf welchem Planeten ist es am heißesten?',o:['Venus','Merkur','Mars','Jupiter'],e:'Am heißesten ist es auf der <b>Venus</b>: über 400 Grad! Dabei ist Merkur näher an der Sonne. Aber die Venus hat eine sehr dicke Wolkenhülle. Die hält die Wärme fest wie eine dicke Bettdecke.'},
+{q:'Welcher Planet wird oft „Zwilling der Erde“ genannt?',o:['Venus','Mars','Saturn','Merkur'],e:'Die <b>Venus</b> ist fast genau so groß wie die Erde und ihr Nachbar. Darum nennt man Erde und Venus auch <b>Zwillingsplaneten</b>. Auch Uranus und Neptun werden manchmal Zwillinge genannt, weil sie sich sehr ähneln.'},
+{q:'Was ist das „Rote Auge“ auf dem Jupiter?',o:['ein riesiger Wirbelsturm','ein Vulkan','ein roter Mond','ein großer Krater'],e:'Das „Rote Auge“ ist ein <b>riesiger Wirbelsturm</b> auf dem Jupiter. Man nennt es auch Großer Roter Fleck. Der Sturm ist größer als unsere ganze Erde und tobt schon seit über 300 Jahren.'},
+{q:'Woraus besteht die Sonne hauptsächlich?',o:['aus Wasserstoff','aus Sauerstoff','aus Sonnenflecken','aus brennendem Holz'],e:'Die Sonne besteht vor allem aus dem Gas <b>Wasserstoff</b>. In ihrem Kern ist es unvorstellbar heiß. Dort wird Wasserstoff in ein anderes Gas umgewandelt. Dabei entstehen Licht und Wärme.'},
+{q:'Wie nennt man die kühleren, dunklen Stellen auf der Sonne?',o:['Sonnenflecken','Protuberanzen','Sonnenkern','Krater'],e:'Die etwas kühleren Stellen heißen <b>Sonnenflecken</b>. Sie sehen dunkel aus, weil sie weniger hell leuchten als ihre Umgebung. Heiß sind sie trotzdem! <b>Protuberanzen</b> sind dagegen riesige Bögen aus glühendem Gas, die aus der Sonne herausschießen.'},
+{q:'Wie lange braucht das Licht von der Sonne bis zur Erde?',o:['ungefähr 8 Minuten','10 Sekunden','1 Stunde','1 Tag'],e:'Das Sonnenlicht braucht <b>etwa 8 Minuten</b> bis zu uns. Licht ist das Schnellste, was es gibt. Aber die Sonne ist 150 Millionen Kilometer weit weg. Darum dauert es trotzdem ein paar Minuten.'},
+{q:'Was passiert bei einer Sonnenfinsternis?',o:['Der Mond schiebt sich zwischen Sonne und Erde.','Die Erde schiebt sich zwischen Sonne und Mond.','Die Sonne geht für kurze Zeit aus.','Dicke Wolken verdecken die Sonne.'],e:'Bei einer <b>Sonnenfinsternis</b> schiebt sich der <b>Mond zwischen Sonne und Erde</b>. Er verdeckt die Sonne und wirft seinen Schatten auf die Erde. Wenn die Erde zwischen Sonne und Mond steht, ist das eine Mondfinsternis. Wichtig: Schau niemals ohne Spezialbrille in die Sonne!'},
+{q:'Wodurch entstehen Ebbe und Flut?',o:['Der Mond zieht mit seiner Anziehungskraft am Wasser.','Der Wind bläst das Wasser hin und her.','Die Fische schwimmen alle in eine Richtung.','Die Sonne lässt das Meer verdunsten.'],e:'Der Mond zieht mit seiner <b>Anziehungskraft</b> am Wasser der Meere. Dort, wo das Wasser steigt, ist <b>Flut</b>. Wo es sinkt, ist <b>Ebbe</b>. Das wechselt ungefähr alle 6 Stunden.'},
+{q:'Wie ist der Mond wahrscheinlich entstanden? (Kollisionstheorie)',o:['Ein großer Himmelskörper stieß mit der jungen Erde zusammen. Aus den Trümmern wurde der Mond.','Der Mond war schon immer da.','Ein Stern ist geschrumpft und zum Mond geworden.','Der Mond hat sich vom Jupiter gelöst.'],e:'Forscher glauben: Vor sehr langer Zeit ist ein Himmelskörper, ungefähr so groß wie der Mars, mit der jungen Erde <b>zusammengestoßen</b>. Das nennt man Kollision. Dabei flogen viele Trümmer ins All. Sie ballten sich zusammen, und so entstand der <b>Mond</b>.'},
+{q:'Wie funktioniert ein Raketenstart?',o:['Heiße Gase schießen nach unten. Dadurch wird die Rakete nach oben gedrückt.','Ein starkes Seil zieht die Rakete nach oben.','Der Wind trägt die Rakete hoch.','Die Rakete stößt sich mit Beinen vom Boden ab.'],e:'Das nennt man das <b>Rückstoßprinzip</b>. Die Triebwerke stoßen heiße Gase mit großer Kraft nach unten. Dadurch wird die Rakete in die Gegenrichtung gedrückt, also nach oben. Probier es aus: Lass einen aufgeblasenen Luftballon los! Die Luft strömt nach hinten und der Ballon saust nach vorne.'},
+{q:'Wofür braucht eine Rakete Booster (Hilfstriebwerke)?',o:['Für zusätzliche Kraft beim Start','Zum Bremsen bei der Landung','Für Licht im Dunkeln','Zum Heizen im Raumschiff'],e:'Eine Rakete ist sehr schwer. Um gegen die <b>Erdanziehungskraft</b> nach oben zu kommen, braucht sie beim Start <b>extra viel Kraft</b>. Diese Kraft liefern die <b>Booster</b>. Wenn ihr Treibstoff verbraucht ist, werden sie abgeworfen.'},
+{q:'Warum müssen alle Gegenstände an Bord abgerundet sein?',o:['Weil alles schwebt und man sich an Ecken und Kanten verletzen könnte.','Weil runde Dinge schöner aussehen.','Weil eckige Dinge im All schmelzen.','Weil runde Dinge leichter sind.'],e:'In der Schwerelosigkeit <b>schwebt alles</b> herum, auch die Astronauten selbst. Spitze Ecken und scharfe Kanten wären gefährlich. Darum sind alle Gegenstände an Bord <b>abgerundet</b>.'},
+{q:'Was wird in der Zentrifuge getestet?',o:['Ob man die starke Kraft beim Raketenstart aushält','Ob man gut schwimmen kann','Ob man im Dunkeln sehen kann','Ob man das Raumfahrt-Essen mag'],e:'Wer Astronaut werden will, muss viele Tests bestehen. In der <b>Zentrifuge</b> wird man sehr schnell im Kreis gedreht. So prüft man, ob der Körper die <b>starke Kraft beim Raketenstart</b> aushält, die einen fest in den Sitz drückt.'},
+{q:'Warum dachten die Menschen früher, die Erde sei eine flache Scheibe?',o:['Weil die Erde von unserem Standort aus flach aussieht','Weil sie Fotos aus dem Weltall hatten','Weil der Mond auch eine Scheibe ist','Weil sie über den Rand geschaut hatten'],e:'Die Erde ist so riesig, dass wir ihre Rundung vom Boden aus <b>nicht sehen können</b>. Darum sieht sie flach aus. Fotos aus dem Weltall gab es damals noch nicht. Heute wissen wir: Die Erde ist eine <b>Kugel</b>.'},
+{q:'Was glaubten die Menschen früher über die Planeten?',o:['Alle Planeten drehen sich um die Erde.','Alle Planeten drehen sich um die Sonne.','Die Planeten stehen still.','Es gibt nur einen einzigen Planeten.'],e:'Früher glaubte man, die <b>Erde sei der Mittelpunkt</b> und alles drehe sich um sie. Heute wissen wir: Die <b>Sonne</b> ist in der Mitte. Die Erde und alle anderen Planeten kreisen um die Sonne.'},
+{q:'Wann ist der längste Tag des Jahres (Sommersonnenwende)?',o:['am 21. Juni','am 21. Dezember','am 1. Januar','am 24. Dezember'],e:'Am <b>21. Juni</b> ist <b>Sommersonnenwende</b>: Da ist es am längsten hell. Am <b>21. Dezember</b> ist <b>Wintersonnenwende</b>: Da ist es am längsten dunkel.'}
+]}];
+
+const PRAISE=['Super!','Klasse!','Spitze!','Toll gemacht!','Genau richtig!','Stark!'];
+const app=document.getElementById('app');
+const canSay='speechSynthesis' in window;
+let S={v:'start'};
+let ro=null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const strip=h=>h.replace(/<[^>]+>/g,'');
+const say=t=>{if(!canSay)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(strip(t));u.lang='de-DE';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+let sndOn=true;try{sndOn=localStorage.getItem('wq-snd')!=='0'}catch(e){}
+let AC=null;
+const tone=(f,t0,d,type='sine',v=.18,f2)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+d);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+d+.05)};
+const SFX={
+  click:t=>tone(660,t,.08,'triangle',.12),
+  ok:t=>{[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.08,.22,'triangle',.16))},
+  streak:t=>{[784,988,1175,1568].forEach((f,i)=>tone(f,t+i*.06,.2,'sine',.14));tone(2093,t+.26,.35,'sine',.08)},
+  bad:t=>{tone(330,t,.22,'triangle',.16,300);tone(262,t+.2,.35,'triangle',.16,220)},
+  launch:t=>{tone(180,t,.6,'sawtooth',.05,900);[523,784].forEach((f,i)=>tone(f,t+.45+i*.1,.2,'triangle',.12))},
+  end1:t=>{[392,523,659].forEach((f,i)=>tone(f,t+i*.14,.3,'triangle',.15))},
+  end3:t=>{[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.13,.28,'triangle',.16));[523,659,784].forEach(f=>tone(f*2,t+.6,.8,'sine',.07));tone(1047,t+.6,.8,'triangle',.12)}
+};
+const sfx=n=>{if(!sndOn)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();SFX[n](AC.currentTime+.02)}catch(e){}};
+const sndBtn=()=>`<button class="ghost snd ${sndOn?'':'off'}" id="snd" aria-pressed="${sndOn}">${sndOn?spk:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'}<span>Ton ${sndOn?'an':'aus'}</span></button>`;
+const spk='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const sayBtn=(id,label)=>canSay?`<button class="say" data-say="${id}" aria-label="Vorlesen">${spk}${label?'<span>'+label+'</span>':''}</button>`:'';
+const star=(f,s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="${f?'#ffc21a':'#d9d5ee'}" stroke="${f?'#e09a00':'#bdb7dc'}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+const rocket=()=>`<g><path d="M-10 6 L-19 20 L-9 16Z M10 6 L19 20 L9 16Z" fill="#e8485a"/><path d="M-6 16 Q0 34 6 16Z" fill="#ff8a2a"/><path d="M-3 16 Q0 26 3 16Z" fill="#ffd54a"/><path d="M0 -28 C11 -18 12 -4 10 16 L-10 16 C-12 -4 -11 -18 0 -28Z" fill="#f4f1ff"/><path d="M0 -28 C11 -18 12 -4 10 16 L3 16 C5 -4 4 -18 0 -28Z" fill="#cfc8f0"/><circle cy="-6" r="5.5" fill="#11a596" stroke="#1b1640" stroke-width="2"/><circle cx="-1.8" cy="-7.8" r="1.6" fill="#bff3ee"/></g>`;
+
+function drawSys(s){
+  const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  let st='';for(let i=0;i<130;i++){const x=rnd()*W,y=rnd()*H,r=rnd()*1.4+.3;st+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#fff" opacity="${(.35+rnd()*.6).toFixed(2)}"/>`}
+  const R=Math.min(H*.95,W*.42),cx=-R*.58,cy=H*.46;
+  const x0=cx+R+Math.max(22,W*.035),x1=W-Math.max(26,W*.045),sp=(x1-x0)/7;
+  const k=Math.min(H/130,sp/50);
+  const b=[5,8.5,9,6.5,25,21,13.5,13];
+  const alt=sp<70;
+  let p='';
+  PL.forEach(([n,c],i)=>{
+    const x=x0+i*sp,r=b[i]*k;let inner='';
+    if(n==='Erde')inner=`<path d="M${x-r*.5} ${cy-r*.3} q${r*.4} ${-r*.5} ${r*.7} 0 q${-r*.1} ${r*.5} ${-r*.5} ${r*.6}z M${x+r*.1} ${cy+r*.35} q${r*.5} ${-r*.2} ${r*.6} ${r*.25} q${-r*.3} ${r*.3} ${-r*.6} 0z" fill="#3fae6a"/>`;
+    if(n==='Jupiter')inner=[-.45,-.1,.3,.6].map((o,j)=>`<rect x="${x-r}" y="${cy+o*r-r*.08}" width="${2*r}" height="${r*(j%2?.12:.18)}" fill="${j%2?'#f0d3a8':'#b87a45'}" clip-path="url(#cj)"/>`).join('')+`<ellipse cx="${x+r*.3}" cy="${cy+r*.38}" rx="${r*.22}" ry="${r*.13}" fill="#c4452f"/>`;
+    if(n==='Mars')inner=`<circle cx="${x-r*.3}" cy="${cy-r*.2}" r="${r*.25}" fill="#b6432c"/>`;
+    const ringB=n==='Saturn'?`<path d="M${x-r*2} ${cy} A${r*2} ${r*.55} -12 0 0 ${x+r*2} ${cy}" transform="rotate(-12 ${x} ${cy})" fill="none" stroke="#c9b277" stroke-width="${r*.28}"/>`:'';
+    const ringF=n==='Saturn'?`<path d="M${x-r*2} ${cy} A${r*2} ${r*.55} -12 0 0 ${x+r*2} ${cy}" transform="rotate(168 ${x} ${cy})" fill="none" stroke="#f1dc9c" stroke-width="${r*.28}"/>`:'';
+    const clip=n==='Jupiter'?`<clipPath id="cj"><circle cx="${x}" cy="${cy}" r="${r}"/></clipPath>`:'';
+    const ly=alt&&i%2?cy-25*k-14:cy+25*k+26;
+    p+=`${clip}${ringB}<circle cx="${x}" cy="${cy}" r="${r}" fill="${c}"/>${inner}<circle cx="${x}" cy="${cy}" r="${r}" fill="url(#sh)"/>${ringF}<text x="${x}" y="${ly}" text-anchor="middle">${n}</text>`;
+  });
+  const rx=x0+3.5*sp,ry=H*.17,rs=Math.max(.7,k*.9);
+  s.innerHTML=`<defs><radialGradient id="sh" cx=".25" cy=".4" r=".85"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient><radialGradient id="sun"><stop offset=".55" stop-color="#ffd54a"/><stop offset="1" stop-color="#ff8a2a"/></radialGradient></defs>${st}<circle cx="${cx}" cy="${cy}" r="${R*1.12}" fill="#ff8a2a" opacity=".15"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#sun)"/><circle cx="${cx+R*.72}" cy="${cy-R*.25}" r="${R*.05}" fill="#f07a1a" opacity=".7"/><circle cx="${cx+R*.6}" cy="${cy+R*.4}" r="${R*.035}" fill="#f07a1a" opacity=".7"/><g style="font:600 14px 'Baloo 2',sans-serif;fill:#fff;paint-order:stroke;stroke:#1a1442;stroke-width:4px">${p}</g><g transform="translate(${rx} ${ry}) rotate(55) scale(${rs})">${rocket()}</g>`;
+}
+
+function viewStart(){
+  app.innerHTML=`<header class="top hrow"><div><h1>Weltraum-Quiz</h1><p>Trainiere für die Klassenarbeit! Wähle eine Stufe. Wenn du etwas falsch hast, bekommst du eine kurze Erklärung zum Nachlesen.</p></div><div class="tools">${sndBtn()}</div></header>
+  <div class="fig" id="sys"><svg role="img" aria-label="Die Sonne und die acht Planeten unseres Sonnensystems"></svg></div>
+  <div class="levels">${LV.map((l,i)=>`<button class="lv" data-lv="${i}"><span class="st">${[0,1,2].map(j=>star(j<=i,26)).join('')}</span><small>${l.sub}</small><h2>${l.name}</h2><p>${l.desc}</p><span class="go"><span class="pill">Los geht’s</span><span class="best">${l.qs.length} Fragen</span></span></button>`).join('')}</div>
+  <p class="hint">${spk}<span>${canSay?'Mit dem Lautsprecher-Knopf kannst du dir jede Frage und jede Erklärung vorlesen lassen. ':''}Für jede richtige Antwort bekommst du Punkte: 10 in Stufe 1, 20 in Stufe 2 und 30 in Stufe 3. Ab 3 richtigen Antworten hintereinander gibt es 5 Bonuspunkte extra. Am Ende siehst du deine Punkte und bekommst einen Nachlese-Zettel mit allem, was du noch üben solltest.</span></p>
+  <footer>Erstellt nach den Unterrichtsmaterialien zum Thema Weltraum, Klasse 4.</footer>`;
+  const s=app.querySelector('#sys svg');
+  if(ro)ro.disconnect();ro=new ResizeObserver(()=>drawSys(s));ro.observe(s);
+  if(document.fonts)document.fonts.ready.then(()=>drawSys(s));
+}
+
+function startRun(lv,ids){
+  const qs=LV[lv].qs;ids=ids||shuffle(qs.map((_,i)=>i));
+  const opt={};ids.forEach(id=>{const q=qs[id];if(q.t!=='order')opt[id]=q.fix?q.o.map((_,i)=>i):shuffle(q.o.map((_,i)=>i))});
+  S={v:'quiz',lv,ids,opt,i:0,score:0,pts:0,streak:0,gain:0,bonus:0,wrong:[],done:false,pick:null,ord:[],pool:shuffle(PL.map(p=>p[0])),retry:ids.length<qs.length};
+  sfx('launch');render();window.scrollTo(0,0);
+}
+
+function track(){
+  const n=S.ids.length,p=(S.i+(S.done?1:0))/n;
+  const sz=[10,13,13,11,22,20,16,16];
+  return `<div class="track" aria-hidden="true"><div class="line"></div><div class="dots"><span class="dot" style="width:26px;height:26px;background:#ffc23a;box-shadow:0 0 0 5px rgba(255,138,42,.3)"></span>${PL.map(([n,c],i)=>`<span class="dot" style="width:${sz[i]}px;height:${sz[i]}px;background:${c}"></span>`).join('')}</div><svg class="rk" style="--p:${p}" viewBox="-22 -30 44 64">${rocket()}</svg></div>`;
+}
+
+const qtop=(L,g)=>`<div class="qtop"><button class="ghost" id="home">← Stufen</button><b>${L.sub}: ${L.name}${S.retry?' (Übungsrunde)':''}</b><span class="qr">${sndBtn()}<span class="score pts" aria-label="${S.pts} Punkte">${star(1,24)}${S.pts}${g?`<span class="plus">+${g}</span>`:''}</span></span></div>`;
+
+function viewQuiz(){
+  const L=LV[S.lv],id=S.ids[S.i],q=L.qs[id],n=S.ids.length;
+  let body='';
+  if(q.t==='order'){
+    const chk=S.done;
+    body=`${q.hint?`<p class="tip">${q.hint}</p>`:''}<div class="slots">${PL.map((_,i)=>{const v=S.ord[i];const cls=v?(chk?(v===PL[i][0]?'ok':'no'):'full'):'';const col=v?PL.find(p=>p[0]===v)[1]:'';return `<button class="slot ${cls}" data-slot="${i}" ${chk||!v?'disabled':''} aria-label="Platz ${i+1}${v?': '+v+' (antippen zum Entfernen)':''}"><span class="n">${i+1}.</span>${v?`<span class="pd" style="background:${col}"></span>${v}`:''}</button>`}).join('')}</div>
+    ${chk?'':`<div class="pool">${S.pool.map(nm=>`<button class="chip" data-chip="${nm}" ${S.ord.includes(nm)?'disabled':''}><span class="pd" style="background:${PL.find(p=>p[0]===nm)[1]}"></span>${nm}</button>`).join('')}</div>
+    <div class="row"><button class="btn" id="check" ${S.ord.length<8?'disabled':''}>Prüfen</button><button class="ghost" id="clear" style="color:var(--ink);border-color:#c9c3ea">Alles zurück</button></div>`}`;
+  }else{
+    const ord=S.opt[id],c=q.c||0,long=q.o.some(o=>o.length>34)||q.o.length===2&&!q.fix;
+    body=`<div class="opts ${long||q.o.length===3?'one':''}">${ord.map((oi,j)=>{let cls='';if(S.done){if(oi===c)cls='right';else if(oi===S.pick)cls='wrongpick';else cls='dim'}return `<button class="opt ${cls}" data-o="${oi}" ${S.done?'disabled':''}><span class="k">${'ABCD'[j]}</span><span>${q.o[oi]}</span></button>`}).join('')}</div>`;
+  }
+  let fb='';
+  if(S.done){
+    const ok=S.lastOk;
+    const right=q.t==='order'?PL.map(p=>p[0]).join(', '):q.o[q.c||0];
+    fb=ok?`<div class="fb good" aria-live="polite"><div class="fbh">${star(1,30)}${PRAISE[S.i%PRAISE.length]} +${S.gain} Punkte${S.bonus?`<span class="bon">${S.streak}er-Serie!</span>`:''}</div><details><summary>Warum ist das so?</summary><p>${q.e}</p></details><div class="row"><button class="btn" id="next">${S.i+1<n?'Weiter':'Zum Ergebnis'}</button></div></div>`
+    :`<div class="fb bad" aria-live="polite"><div class="fbh"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#e8485a"/><path d="M12 6.5v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.6" fill="#fff"/></svg>Nicht ganz!</div><p>Richtig ist: <b>${right}</b></p><div class="ex"><div class="exh"><span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f2eee3"/><circle cx="9" cy="9" r="2" fill="#d8d0bd"/><circle cx="15" cy="14" r="2.6" fill="#d8d0bd"/><circle cx="8.5" cy="15.5" r="1.3" fill="#d8d0bd"/></svg>Kurz erklärt</span>${sayBtn('e','Vorlesen')}</div><p>${q.e}</p></div><div class="row"><button class="btn" id="next">${S.i+1<n?'Weiter':'Zum Ergebnis'}</button></div></div>`;
+  }
+  app.innerHTML=`${qtop(L,S.done&&S.gain)}${track()}
+  <article class="card"><div class="qhead"><span>Frage ${S.i+1} von ${n}</span>${sayBtn('q','')}</div><h2 class="qt">${q.q}</h2>${body}${fb}</article>`;
+  if(S.done){const nx=app.querySelector('#next');if(nx)nx.focus({preventScroll:true});const f=app.querySelector('.fb');if(f&&f.getBoundingClientRect().bottom>innerHeight)f.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'})}
+}
+
+function answer(ok,your){
+  const id=S.ids[S.i];S.done=true;S.lastOk=ok;S.gain=0;S.bonus=0;
+  if(ok){S.score++;S.streak++;S.bonus=S.streak>=3?5:0;S.gain=[10,20,30][S.lv]+S.bonus;S.pts+=S.gain;sfx(S.bonus?'streak':'ok')}
+  else{S.streak=0;S.wrong.push({id,your});sfx('bad')}
+  render();
+}
+
+function viewEnd(){
+  const L=LV[S.lv],n=S.ids.length,pct=Math.round(S.score/n*100);
+  const st=pct>=90?3:pct>=70?2:pct>=50?1:0;
+  const msg=st===3?'Fantastisch! Du bist bereit für die Klassenarbeit.':st===2?'Sehr gut! Lies dir die Erklärungen unten noch einmal durch.':st===1?'Gut gemacht! Mit etwas Übung schaffst du noch mehr.':'Du hast schon einiges gelernt! Lies die Erklärungen und versuch es gleich noch einmal.';
+  const notes=S.wrong.map(w=>{const q=L.qs[w.id];const right=q.t==='order'?PL.map(p=>p[0]).join(', '):q.o[q.c||0];return `<div class="note"><h4>${q.q}</h4><div class="ans"><span>Deine Antwort: <s>${w.your}</s></span><span>Richtig: <b>${right}</b></span></div><p>${q.e}</p></div>`}).join('');
+  const next=S.lv<2&&pct>=70&&!S.retry;
+  app.innerHTML=`${qtop(L,0)}${track()}
+  <article class="card end"><div class="stars">${[0,1,2].map(j=>star(j<st,56)).join('')}</div><div class="ptsbig">${S.pts} Punkte</div><h2>${S.score} von ${n} richtig</h2><p class="big">${msg}</p>  <div class="row">${S.wrong.length?`<button class="btn" id="redo">Falsche Fragen üben (${S.wrong.length})</button>`:''}${next?`<button class="btn" id="up">Weiter zu Stufe ${S.lv+2}</button>`:''}<button class="btn alt" id="again">Ganze Stufe nochmal</button></div>
+  ${S.wrong.length?`<div class="notes"><h3>Dein Nachlese-Zettel</h3><p>Diese Dinge solltest du dir noch einmal anschauen:</p>${notes}</div>`:`<div class="allright"><b>Alles richtig!</b> ${S.lv<2&&!S.retry?'Probier doch die nächste Stufe aus.':'Du bist ein echter Weltraum-Profi.'}</div>`}</article>`;
+  window.scrollTo(0,0);
+}
+
+
+function render(){
+  if(S.v!=='start'&&ro){ro.disconnect();ro=null}
+  if(S.v==='start')viewStart();else if(S.v==='quiz')viewQuiz();else viewEnd();
+}
+
+app.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.lv){startRun(+t.dataset.lv);return}
+  if(t.id==='snd'){sndOn=!sndOn;try{localStorage.setItem('wq-snd',sndOn?'1':'0')}catch(e){}sfx('click');t.outerHTML=sndBtn();return}
+  if(t.id==='home'){if(canSay)speechSynthesis.cancel();S={v:'start'};render();window.scrollTo(0,0);return}
+  if(t.dataset.say){const q=LV[S.lv].qs[S.ids[S.i]];if(t.dataset.say==='e')say(q.e);else say(q.q+'. '+(q.t==='order'?'':S.opt[S.ids[S.i]].map((oi,j)=>'ABCD'[j]+': '+q.o[oi]).join('. ')));return}
+  if(t.dataset.o!=null&&!S.done){const q=LV[S.lv].qs[S.ids[S.i]];S.pick=+t.dataset.o;answer(S.pick===(q.c||0),q.o[S.pick]);return}
+  if(t.dataset.chip&&!S.done){if(!S.ord.includes(t.dataset.chip)&&S.ord.length<8){S.ord.push(t.dataset.chip);sfx('click');render()}return}
+  if(t.dataset.slot&&!S.done){S.ord.splice(+t.dataset.slot,1);sfx('click');render();return}
+  if(t.id==='clear'){S.ord=[];render();return}
+  if(t.id==='check'){const ok=S.ord.every((v,i)=>v===PL[i][0]);answer(ok,S.ord.join(', '));return}
+  if(t.id==='next'){if(canSay)speechSynthesis.cancel();if(S.i+1<S.ids.length){S.i++;S.done=false;S.pick=null;S.ord=[];S.pool=shuffle(PL.map(p=>p[0]));render();window.scrollTo(0,0)}else{S.v='end';const p=S.score/S.ids.length;sfx(p>=.7?'end3':'end1');render()}return}
+  if(t.id==='redo'){startRun(S.lv,shuffle(S.wrong.map(w=>w.id)));return}
+  if(t.id==='again'){startRun(S.lv);return}
+  if(t.id==='up'){startRun(S.lv+1);return}
+});
+
+document.addEventListener('keydown',e=>{
+  if(S.v!=='quiz'||e.altKey||e.ctrlKey||e.metaKey)return;
+  const q=LV[S.lv].qs[S.ids[S.i]];
+  if(!S.done&&q.t!=='order'){const k='1234'.indexOf(e.key)>=0?'1234'.indexOf(e.key):'abcd'.indexOf(e.key.toLowerCase());const b=app.querySelectorAll('.opt')[k];if(k>=0&&b){b.click();e.preventDefault()}}
+});
+
+window.claude?.hot?.snapshot?.(()=>S);
+const boot=d=>{if(d&&d.v&&d.v!=='start'&&d.ids)S=d;render()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
